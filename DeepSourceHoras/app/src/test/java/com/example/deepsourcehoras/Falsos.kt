@@ -5,6 +5,7 @@ import com.example.deepsourcehoras.data.local.RegistroEntidad
 import com.example.deepsourcehoras.data.preferences.CronometroStore
 import com.example.deepsourcehoras.data.preferences.SesionStore
 import com.example.deepsourcehoras.domain.cronometro.EstadoCronometro
+import com.example.deepsourcehoras.domain.roles.Rol
 
 // Implementaciones en memoria para las pruebas
 
@@ -19,7 +20,12 @@ class SesionFalsa(var token: String? = null, var nombre: String? = null, var id:
     override fun usuarioId() = id
     override fun haySesion() = token != null
     override fun usuario() = nombre
-    override fun cerrar() { token = null; nombre = null; id = null }
+    override fun cerrar() { token = null; nombre = null; id = null; rolGuardado = null }
+
+    var rolGuardado: String? = null
+    override fun guardarRol(rol: String) { rolGuardado = rol }
+    override fun rol() = Rol.desde(rolGuardado)
+    override fun actualizarNombre(nombre: String) { this.nombre = nombre }
 }
 
 fun proyecto(id: Long, nombre: String, minutos: Int = 60, cierre: String? = null, fijado: Boolean = false) =

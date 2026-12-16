@@ -7,6 +7,7 @@ import com.example.deepsourcehoras.data.repository.AuthRepository
 import com.example.deepsourcehoras.data.repository.FeriadosRepository
 import com.example.deepsourcehoras.data.repository.HorasRepository
 import com.example.deepsourcehoras.domain.cronometro.EstadoCronometro
+import com.example.deepsourcehoras.domain.roles.Administrador
 import com.example.deepsourcehoras.model.Feriado
 import com.example.deepsourcehoras.model.FiltroProyectos
 import com.example.deepsourcehoras.model.LoginResult
@@ -114,7 +115,7 @@ class HistorialViewModelTest {
     private fun crear(sincroniza: Result<Unit> = Result.success(Unit)): HistorialViewModel {
         every { repo.observarRegistros(null) } returns flowOf(listOf(registro(1, foto = "/f.jpg", usuario = "Carla Muñoz"), registro(2)))
         coEvery { repo.sincronizar() } returns sincroniza
-        return HistorialViewModel(repo, recursos)
+        return HistorialViewModel(repo, recursos) { Administrador() }
     }
 
     @Test
@@ -164,7 +165,7 @@ class MisProyectosViewModelTest {
         every { repo.observarAportes() } returns flowOf(
             listOf(AporteEntidad(1, 1, "Usuario", 120), AporteEntidad(1, 2, "Carla Muñoz", 60), AporteEntidad(2, 3, "Diego Rojas", 30))
         )
-        return MisProyectosViewModel(repo, recursos) { 1L }
+        return MisProyectosViewModel(repo, recursos, { Administrador() }) { 1L }
     }
 
     @Test
