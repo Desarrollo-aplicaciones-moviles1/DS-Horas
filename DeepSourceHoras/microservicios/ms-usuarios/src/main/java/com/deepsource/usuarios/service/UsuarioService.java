@@ -2,6 +2,9 @@ package com.deepsource.usuarios.service;
 
 import com.deepsource.usuarios.dto.LoginRequest;
 import com.deepsource.usuarios.dto.LoginResponse;
+import com.deepsource.usuarios.dto.MensajeResponse;
+import com.deepsource.usuarios.dto.PerfilRequest;
+import com.deepsource.usuarios.dto.RecuperarRequest;
 import com.deepsource.usuarios.dto.UsuarioRequest;
 import com.deepsource.usuarios.dto.UsuarioResponse;
 import com.deepsource.usuarios.exception.ApiException;
@@ -31,7 +34,7 @@ public class UsuarioService {
                 // Mismo mensaje si no existe o si la clave no coincide, para no revelar qué correos existen
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Correo o contraseña incorrectos"));
         String token = UUID.randomUUID().toString();
-        return new LoginResponse(token, usuario.getId(), usuario.getNombre(), usuario.getEmail());
+        return new LoginResponse(token, usuario.getId(), usuario.getNombre(), usuario.getEmail(), usuario.getRol());
     }
 
     public List<UsuarioResponse> listar() {
@@ -62,6 +65,31 @@ public class UsuarioService {
         usuario.setEmail(email);
         usuario.setPasswordHash(encoder.encode(datos.password()));
         return UsuarioResponse.desde(repositorio.save(usuario));
+    }
+
+    // Cambia solo nombre y correo (y la contraseña si viene una nueva). El rol no se toca desde acá
+    public UsuarioResponse actualizarPerfil(Long id, PerfilRequest datos) {
+        Usuario usuario = buscar(id);
+        String email = datos.email().trim().toLowerCase();
+        boolean cambiaCorreo = !usuario.getEmail().equalsIgnoreCase(email);
+        if (cambiaCorreo && repositorio.existsByEmailIgnoreCase(email)) {
+            throw new ApiException(HttpStatus.CONFLICT, "Ya existe un usuario con ese correo");
+        }
+        usuario.setNombre(datos.nombre().trim());
+        usuario.setEmail(email);
+        if (datos.passwordNueva() != null) {
+            usuario.setPasswordHash(encoder.encode(datos.passwordNueva()));
+        }
+        return UsuarioResponse.desde(repositorio.save(usuario));
+    }
+
+    // Versión simple de "olvidé mi contraseña": no envía correos, cambia la clave de la cuenta indicada
+    public MensajeResponse recuperarPassword(RecuperarRequest datos) {
+        Usuario usuario = repositorio.findByEmailIgnoreCase(datos.email().trim())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "No existe una cuenta con ese correo"));
+        usuario.setPasswordHash(encoder.encode(datos.passwordNueva()));
+        repositorio.save(usuario);
+        return new MensajeResponse("Contraseña actualizada. Ya puedes iniciar sesión");
     }
 
     public void eliminar(Long id) {

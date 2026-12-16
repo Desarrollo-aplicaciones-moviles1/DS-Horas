@@ -9,8 +9,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.deepsource.usuarios.dto.LoginRequest;
+import com.deepsource.usuarios.dto.PerfilRequest;
+import com.deepsource.usuarios.dto.RecuperarRequest;
 import com.deepsource.usuarios.dto.UsuarioRequest;
 import com.deepsource.usuarios.exception.ApiException;
+import com.deepsource.usuarios.model.Rol;
 import com.deepsource.usuarios.model.Usuario;
 import com.deepsource.usuarios.repository.UsuarioRepository;
 import java.util.Optional;
@@ -77,5 +80,47 @@ class UsuarioServiceTest {
         when(repositorio.findById(99L)).thenReturn(Optional.empty());
         assertThatThrownBy(() -> servicio.obtener(99L))
                 .satisfies(e -> assertThat(estado(e)).isEqualTo(HttpStatus.NOT_FOUND));
+    }
+
+    @Test
+    void elLoginDevuelveElRolDelUsuario() {
+        Usuario jefa = new Usuario("Carla", "carla@deepsource.io", encoder.encode("123456"), Rol.JEFE_PROYECTO);
+        jefa.setId(2L);
+        when(repositorio.findByEmailIgnoreCase("carla@deepsource.io")).thenReturn(Optional.of(jefa));
+
+        assertThat(servicio.login(new LoginRequest("carla@deepsource.io", "123456")).rol()).isEqualTo(Rol.JEFE_PROYECTO);
+        // Un usuario creado sin indicar rol queda como colaborador
+        assertThat(usuarioDePrueba().getRol()).isEqualTo(Rol.COLABORADOR);
+    }
+
+    @Test
+    void recuperarPasswordCambiaLaClaveSoloSiExisteLaCuenta() {
+        when(repositorio.findByEmailIgnoreCase("usuario@deepsource.io")).thenReturn(Optional.of(usuarioDePrueba()));
+        when(repositorio.save(any(Usuario.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        servicio.recuperarPassword(new RecuperarRequest("usuario@deepsource.io", "nueva123"));
+        verify(repositorio).save(argThat(u -> encoder.matches("nueva123", u.getPasswordHash())));
+
+        // Correo que no existe: 404
+        when(repositorio.findByEmailIgnoreCase("nadie@deepsource.io")).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> servicio.recuperarPassword(new RecuperarRequest("nadie@deepsource.io", "nueva123")))
+                .satisfies(e -> assertThat(estado(e)).isEqualTo(HttpStatus.NOT_FOUND));
+    }
+
+    @Test
+    void actualizarPerfilCambiaNombreYCorreoYMantieneLaClaveSiNoVieneUnaNueva() {
+        when(repositorio.findById(1L)).thenReturn(Optional.of(usuarioDePrueba()));
+        when(repositorio.save(any(Usuario.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        var respuesta = servicio.actualizarPerfil(1L, new PerfilRequest("Nuevo Nombre", "Nuevo@Deepsource.io", null));
+        assertThat(respuesta.nombre()).isEqualTo("Nuevo Nombre");
+        assertThat(respuesta.email()).isEqualTo("nuevo@deepsource.io");
+        // La clave anterior sigue funcionando
+        verify(repositorio).save(argThat(u -> encoder.matches("123456", u.getPasswordHash())));
+
+        // Correo que ya usa otra cuenta: 409
+        when(repositorio.existsByEmailIgnoreCase("carla@deepsource.io")).thenReturn(true);
+        assertThatThrownBy(() -> servicio.actualizarPerfil(1L, new PerfilRequest("Nuevo", "carla@deepsource.io", null)))
+                .satisfies(e -> assertThat(estado(e)).isEqualTo(HttpStatus.CONFLICT));
     }
 }

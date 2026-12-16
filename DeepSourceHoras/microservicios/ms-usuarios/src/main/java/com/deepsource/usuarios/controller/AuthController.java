@@ -2,6 +2,8 @@ package com.deepsource.usuarios.controller;
 
 import com.deepsource.usuarios.dto.LoginRequest;
 import com.deepsource.usuarios.dto.LoginResponse;
+import com.deepsource.usuarios.dto.MensajeResponse;
+import com.deepsource.usuarios.dto.RecuperarRequest;
 import com.deepsource.usuarios.service.UsuarioService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,5 +25,11 @@ public class AuthController {
     @PostMapping("/login")
     public LoginResponse login(@Valid @RequestBody LoginRequest datos) {
         return servicio.login(datos);
+    }
+
+    // POST /api/auth/recuperar  {"email": "...", "passwordNueva": "..."}
+    @PostMapping("/recuperar")
+    public MensajeResponse recuperar(@Valid @RequestBody RecuperarRequest datos) {
+        return servicio.recuperarPassword(datos);
     }
 }

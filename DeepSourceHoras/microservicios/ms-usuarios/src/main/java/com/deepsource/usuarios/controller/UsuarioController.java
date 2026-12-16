@@ -1,5 +1,6 @@
 package com.deepsource.usuarios.controller;
 
+import com.deepsource.usuarios.dto.PerfilRequest;
 import com.deepsource.usuarios.dto.UsuarioRequest;
 import com.deepsource.usuarios.dto.UsuarioResponse;
 import com.deepsource.usuarios.service.UsuarioService;
@@ -46,6 +47,12 @@ public class UsuarioController {
     @PutMapping("/{id}")
     public UsuarioResponse actualizar(@PathVariable Long id, @Valid @RequestBody UsuarioRequest datos) {
         return servicio.actualizar(id, datos);
+    }
+
+    // PUT /api/usuarios/{id}/perfil  {"nombre": "...", "email": "...", "passwordNueva": null}
+    @PutMapping("/{id}/perfil")
+    public UsuarioResponse actualizarPerfil(@PathVariable Long id, @Valid @RequestBody PerfilRequest datos) {
+        return servicio.actualizarPerfil(id, datos);
     }
 
     @DeleteMapping("/{id}")
