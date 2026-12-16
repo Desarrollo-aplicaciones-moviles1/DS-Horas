@@ -58,7 +58,7 @@ fun HistorialScreen(
         state = state,
         onBack = onBack,
         onActualizar = viewModel::actualizar,
-        onEditar = onEditar,
+        onEditar = { id -> viewModel.onEditarClick(id, onEditar) },
         onEliminar = viewModel::onEliminarClick,
         onConfirmarEliminar = viewModel::onConfirmarEliminar,
         onCancelarEliminar = viewModel::onCancelarEliminar,
@@ -123,6 +123,8 @@ fun HistorialScreen(
                 items(state.registros, key = { it.id }) { registro ->
                     RegistroCard(
                         registro = registro,
+                        puedeEditar = state.puedeEditar,
+                        puedeEliminar = state.puedeEliminar,
                         onEditar = { onEditar(registro.id) },
                         onEliminar = { onEliminar(registro) }
                     )
@@ -150,7 +152,13 @@ fun HistorialScreen(
 }
 
 @Composable
-private fun RegistroCard(registro: RegistroItemUi, onEditar: () -> Unit, onEliminar: () -> Unit) {
+private fun RegistroCard(
+    registro: RegistroItemUi,
+    puedeEditar: Boolean,
+    puedeEliminar: Boolean,
+    onEditar: () -> Unit,
+    onEliminar: () -> Unit
+) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
@@ -171,11 +179,16 @@ private fun RegistroCard(registro: RegistroItemUi, onEditar: () -> Unit, onElimi
                     }
                 }
             }
-            IconButton(onClick = onEditar) {
-                Icon(Icons.Filled.Edit, contentDescription = "Editar registro")
+            // Los botones dependen del rol: colaborador e invitado solo ven el registro
+            if (puedeEditar) {
+                IconButton(onClick = onEditar) {
+                    Icon(Icons.Filled.Edit, contentDescription = "Editar registro")
+                }
             }
-            IconButton(onClick = onEliminar) {
-                Icon(Icons.Filled.Delete, contentDescription = "Eliminar registro", tint = MaterialTheme.colorScheme.error)
+            if (puedeEliminar) {
+                IconButton(onClick = onEliminar) {
+                    Icon(Icons.Filled.Delete, contentDescription = "Eliminar registro", tint = MaterialTheme.colorScheme.error)
+                }
             }
         }
     }

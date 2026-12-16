@@ -22,7 +22,7 @@ class HomeViewModel(
     private val sesion: SesionStore
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(HomeUiState(userName = sesion.usuario() ?: "Usuario"))
+    private val _uiState = MutableStateFlow(estadoDeSesion(HomeUiState()))
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     init {
@@ -66,6 +66,20 @@ class HomeViewModel(
                 )
             }
         }
+    }
+
+    // Nombre y rol de la sesión (cambian si se edita el perfil)
+    fun refrescarSesion() {
+        _uiState.update { estadoDeSesion(it) }
+    }
+
+    private fun estadoDeSesion(estado: HomeUiState): HomeUiState {
+        val rol = sesion.rol()
+        return estado.copy(
+            userName = sesion.usuario() ?: "Usuario",
+            rolEtiqueta = rol.etiqueta,
+            puedeRegistrar = rol.puedeRegistrarHoras()
+        )
     }
 
     fun onCerrarSesion() {

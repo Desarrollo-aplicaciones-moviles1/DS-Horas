@@ -136,11 +136,14 @@ fun MisProyectosScreen(
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = onNuevoClick,
-                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                text = { Text("Nuevo proyecto") }
-            )
+            // Crear proyectos depende del rol
+            if (state.puedeGestionar) {
+                ExtendedFloatingActionButton(
+                    onClick = onNuevoClick,
+                    icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                    text = { Text("Nuevo proyecto") }
+                )
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
@@ -180,6 +183,7 @@ fun MisProyectosScreen(
                     ProyectoCard(
                         proyecto = proyecto,
                         equipoAbierto = proyecto.id in state.expandidos,
+                        puedeGestionar = state.puedeGestionar,
                         onAlternarEquipo = { onAlternarEquipo(proyecto.id) },
                         onFinalizar = { onFinalizar(proyecto) }
                     )
@@ -238,6 +242,7 @@ fun MisProyectosScreen(
 private fun ProyectoCard(
     proyecto: ProyectoDetalle,
     equipoAbierto: Boolean,
+    puedeGestionar: Boolean,
     onAlternarEquipo: () -> Unit,
     onFinalizar: () -> Unit
 ) {
@@ -281,10 +286,14 @@ private fun ProyectoCard(
                         modifier = Modifier.padding(start = 8.dp)
                     )
                 }
-                AporteEquipo(proyecto.aportes, equipoAbierto, onAlternarEquipo) {
-                    TextButton(onClick = onFinalizar) {
-                        Text("Finalizar proyecto")
+                if (puedeGestionar) {
+                    AporteEquipo(proyecto.aportes, equipoAbierto, onAlternarEquipo) {
+                        TextButton(onClick = onFinalizar) {
+                            Text("Finalizar proyecto")
+                        }
                     }
+                } else {
+                    AporteEquipo(proyecto.aportes, equipoAbierto, onAlternarEquipo)
                 }
             } else {
                 // Finalizado: aporte del equipo, estado y fecha de cierre

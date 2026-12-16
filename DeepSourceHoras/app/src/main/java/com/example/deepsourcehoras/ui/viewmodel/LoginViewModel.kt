@@ -62,6 +62,7 @@ class LoginViewModel(
             when (val result = repository.loginUser(estado.email.trim(), estado.password)) {
                 is LoginResult.Success -> {
                     sesion.guardar(result.token, result.userName, result.usuarioId)
+                    sesion.guardarRol(result.rol)
                     _uiState.update { it.copy(isLoading = false) }
                     onSuccess()
                 }

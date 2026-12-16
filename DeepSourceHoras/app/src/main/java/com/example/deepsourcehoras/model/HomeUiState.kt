@@ -15,6 +15,9 @@ data class RegistroHoras(
 
 data class HomeUiState(
     val userName: String = "",
+    // Rol de la sesión y si puede registrar horas (el Invitado solo consulta)
+    val rolEtiqueta: String = "",
+    val puedeRegistrar: Boolean = true,
     val proyectos: List<Proyecto> = emptyList(),
     val registros: List<RegistroHoras> = emptyList(),
     // Sincronización con el microservicio

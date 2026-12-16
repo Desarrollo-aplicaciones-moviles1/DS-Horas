@@ -22,16 +22,24 @@ object Dependencias {
 
     fun horasRepository(context: Context): HorasRepository =
         horas ?: synchronized(this) {
-            horas ?: HorasRepository(
-                api = RetrofitClient.horasApi,
-                local = HorasLocalSqlite(DsHorasDbHelper(context.applicationContext)),
-                // El autor de cada registro es quien inició sesión
-                autor = {
-                    val app = context.applicationContext
-                    SesionStorage.usuarioId(app)?.let { Autor(it, SesionStorage.usuario(app) ?: "Usuario") }
-                }
-            ).also { horas = it }
+            horas ?: crearHorasRepository(context.applicationContext).also { horas = it }
         }
+
+    private fun crearHorasRepository(app: Context): HorasRepository {
+        // El rol de la sesión viaja en cada petición a ms-horas (se lee en el momento, así sigue al login)
+        // (una sesión guardada antes de que existieran los roles queda como colaborador)
+        RetrofitClient.rolActual = {
+            if (SesionStorage.haySesion(app)) SesionStorage.rolCodigo(app) ?: "COLABORADOR" else null
+        }
+        return HorasRepository(
+            api = RetrofitClient.horasApi,
+            local = HorasLocalSqlite(DsHorasDbHelper(app)),
+            // El autor de cada registro es quien inició sesión
+            autor = {
+                SesionStorage.usuarioId(app)?.let { Autor(it, SesionStorage.usuario(app) ?: "Usuario") }
+            }
+        )
+    }
 
     val authRepository: AuthRepository by lazy { AuthRepository(RetrofitClient.usuariosApi) }
 

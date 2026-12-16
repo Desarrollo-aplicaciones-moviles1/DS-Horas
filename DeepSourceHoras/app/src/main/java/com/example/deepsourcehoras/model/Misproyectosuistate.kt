@@ -44,7 +44,9 @@ data class MisProyectosUiState(
     val porFinalizar: ProyectoDetalle? = null,
     val mensaje: String? = null,
     // Proyectos con el detalle del equipo abierto
-    val expandidos: Set<Long> = emptySet()
+    val expandidos: Set<Long> = emptySet(),
+    // Crear y finalizar proyectos depende del rol
+    val puedeGestionar: Boolean = true
 ) {
     val visibles: List<ProyectoDetalle>
         get() = proyectos.filter {

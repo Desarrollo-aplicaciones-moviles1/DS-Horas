@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -27,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,9 +59,13 @@ fun HomeScreen(
     onVerProyectos: () -> Unit,
     onVerRegistros: () -> Unit,
     onCerrarSesion: () -> Unit,
+    onPerfil: () -> Unit = {},
     viewModel: HomeViewModel = viewModel(factory = Fabricas.home)
 ) {
     val state by viewModel.uiState.collectAsState()
+
+    // Al volver del perfil se actualizan el nombre y el rol que se muestran
+    LaunchedEffect(Unit) { viewModel.refrescarSesion() }
 
     HomeScreen(
         state = state,
@@ -70,7 +76,8 @@ fun HomeScreen(
         onCerrarSesion = {
             viewModel.onCerrarSesion()
             onCerrarSesion()
-        }
+        },
+        onPerfil = onPerfil
     )
 }
 
@@ -83,7 +90,8 @@ fun HomeScreen(
     onVerProyectos: () -> Unit,
     onVerRegistros: () -> Unit,
     onSincronizar: () -> Unit,
-    onCerrarSesion: () -> Unit
+    onCerrarSesion: () -> Unit,
+    onPerfil: () -> Unit = {}
 ) {
     var confirmarSalida by remember { mutableStateOf(false) }
 
@@ -99,6 +107,9 @@ fun HomeScreen(
                     )
                 },
                 actions = {
+                    IconButton(onClick = onPerfil) {
+                        Icon(Icons.Filled.Person, contentDescription = "Mi perfil")
+                    }
                     IconButton(onClick = onSincronizar, enabled = !state.sincronizando) {
                         Icon(Icons.Filled.Refresh, contentDescription = "Actualizar datos")
                     }
@@ -125,8 +136,21 @@ fun HomeScreen(
                 AvisoConexion(texto = it, onReintentar = onSincronizar, modifier = Modifier.padding(bottom = 12.dp))
             }
 
+            if (state.rolEtiqueta.isNotEmpty()) {
+                Text(
+                    text = if (state.puedeRegistrar) "Rol: ${state.rolEtiqueta}"
+                    else "Rol: ${state.rolEtiqueta} (solo consulta)",
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+            }
+
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = onRegistrarHoras, modifier = Modifier.weight(1f)) {
+                Button(
+                    onClick = onRegistrarHoras,
+                    enabled = state.puedeRegistrar,
+                    modifier = Modifier.weight(1f)
+                ) {
                     Text("Registrar horas")
                 }
                 OutlinedButton(onClick = onVerRegistros, modifier = Modifier.weight(1f)) {

@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.deepsourcehoras.data.remote.ErroresRed
 import com.example.deepsourcehoras.data.repository.HorasRepository
 import com.example.deepsourcehoras.domain.aportes.CalculoAportes
+import com.example.deepsourcehoras.domain.roles.PermisoDenegadoException
+import com.example.deepsourcehoras.domain.roles.Rol
 import com.example.deepsourcehoras.domain.validation.ProyectoValidator
 import com.example.deepsourcehoras.model.FiltroProyectos
 import com.example.deepsourcehoras.model.MisProyectosUiState
@@ -22,11 +24,13 @@ import kotlinx.coroutines.launch
 class MisProyectosViewModel(
     private val repositorio: HorasRepository,
     private val recursos: RecursosDispositivo,
+    // Rol del usuario con sesión: decide si puede crear y finalizar proyectos
+    private val rol: () -> Rol,
     // id del usuario con sesión, para marcar su aporte como "Tú"
     private val usuarioActual: () -> Long? = { null }
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(MisProyectosUiState())
+    private val _uiState = MutableStateFlow(MisProyectosUiState(puedeGestionar = rol().puedeGestionarProyectos()))
     val uiState: StateFlow<MisProyectosUiState> = _uiState.asStateFlow()
 
     init {
@@ -70,10 +74,22 @@ class MisProyectosViewModel(
     // ---------- Nuevo proyecto (POST /api/proyectos) ----------
 
     fun onNuevoClick() {
+        if (!permisoDeGestion()) return
         _uiState.update {
             it.copy(dialogoNuevo = true, nombreNuevo = "", clienteNuevo = "", erroresNuevo = ProyectoErrores())
         }
     }
+
+    // Crear y finalizar proyectos lo pueden hacer solo algunos roles
+    private fun permisoDeGestion(): Boolean =
+        try {
+            rol().exigirGestionarProyectos()
+            true
+        } catch (e: PermisoDenegadoException) {
+            recursos.vibrarError()
+            _uiState.update { it.copy(mensaje = e.message) }
+            false
+        }
 
     fun onCerrarDialogo() {
         if (_uiState.value.guardando) return
@@ -126,6 +142,7 @@ class MisProyectosViewModel(
     // ---------- Finalizar proyecto (PATCH /api/proyectos/{id}/finalizar) ----------
 
     fun onFinalizarClick(proyecto: ProyectoDetalle) {
+        if (!permisoDeGestion()) return
         _uiState.update { it.copy(porFinalizar = proyecto) }
     }
 

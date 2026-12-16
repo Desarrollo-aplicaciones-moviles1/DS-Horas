@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.deepsourcehoras.data.remote.ErroresRed
 import com.example.deepsourcehoras.data.repository.HorasRepository
+import com.example.deepsourcehoras.domain.roles.PermisoDenegadoException
+import com.example.deepsourcehoras.domain.roles.Rol
 import com.example.deepsourcehoras.model.HistorialUiState
 import com.example.deepsourcehoras.model.RegistroItemUi
 import com.example.deepsourcehoras.recursos.RecursosDispositivo
@@ -18,10 +20,17 @@ import kotlinx.coroutines.launch
 // Pantalla "Mis registros": lista completa con editar y eliminar
 class HistorialViewModel(
     private val repositorio: HorasRepository,
-    private val recursos: RecursosDispositivo
+    private val recursos: RecursosDispositivo,
+    // Rol del usuario con sesión: decide si puede editar o eliminar
+    private val rol: () -> Rol
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(HistorialUiState())
+    private val _uiState = MutableStateFlow(
+        HistorialUiState(
+            puedeEditar = rol().puedeEditarRegistros(),
+            puedeEliminar = rol().puedeEliminarRegistros()
+        )
+    )
     val uiState: StateFlow<HistorialUiState> = _uiState.asStateFlow()
 
     init {
@@ -55,8 +64,28 @@ class HistorialViewModel(
         }
     }
 
+    // Abre el editor solo si el rol puede editar registros
+    fun onEditarClick(id: Long, abrirEditor: (Long) -> Unit) {
+        try {
+            rol().exigirEditarRegistros()
+            abrirEditor(id)
+        } catch (e: PermisoDenegadoException) {
+            avisarPermiso(e)
+        }
+    }
+
     fun onEliminarClick(registro: RegistroItemUi) {
-        _uiState.update { it.copy(porEliminar = registro) }
+        try {
+            rol().exigirEliminarRegistros()
+            _uiState.update { it.copy(porEliminar = registro) }
+        } catch (e: PermisoDenegadoException) {
+            avisarPermiso(e)
+        }
+    }
+
+    private fun avisarPermiso(e: PermisoDenegadoException) {
+        recursos.vibrarError()
+        _uiState.update { it.copy(mensaje = e.message) }
     }
 
     fun onCancelarEliminar() {
