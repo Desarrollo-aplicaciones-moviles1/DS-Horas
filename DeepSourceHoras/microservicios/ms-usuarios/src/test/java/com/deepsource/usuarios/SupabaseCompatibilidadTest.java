@@ -44,7 +44,8 @@ class SupabaseCompatibilidadTest {
     @Test
     void lasCuentasDelEquipoQuedanEnPostgresYElLoginFunciona() {
         assertThat(servicio.listar()).extracting(u -> u.email())
-                .containsExactly("usuario@deepsource.io", "carla@deepsource.io", "diego@deepsource.io");
+                .containsExactly("usuario@deepsource.io", "carla@deepsource.io", "diego@deepsource.io",
+                        "invitado@deepsource.io");
         assertThat(servicio.login(new LoginRequest("carla@deepsource.io", "123456")).id()).isEqualTo(2L);
     }
 }
