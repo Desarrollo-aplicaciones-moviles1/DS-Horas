@@ -186,7 +186,7 @@ Cada integrante trabajó en su propia rama y los cambios entraron a `main` con P
 | Integrante | Rama / PR | Aportes | Commits |
 |---|---|---|:-:|
 | Javier Vásquez | `main` y merge del PR #2 | Base del proyecto: API, microservicios, widgets y APK | 1 |
-| Carlos Salfate Olivares | `carlos/pantallas` (PR #1) y `main` | Tema, componentes, navegación y pantallas. Roles y permisos, crear cuenta, recuperar contraseña y perfil, sus pruebas y la generación del APK firmado | 15 |
+| Carlos Salfate Olivares | `carlos/pantallas` (PR #1) y `main` | Tema, componentes, navegación y pantallas. Roles y permisos, crear cuenta, recuperar contraseña y perfil, sus pruebas y la generación del APK firmado | 17 |
 | Vicente Quilaleo | `vicente/login-y-pruebas` (PR #2) | Pantallas Splash y Login, validaciones de formularios, pruebas unitarias de la app y de los microservicios | 4 |
 
 Los commits se cuentan sin los merge. Detalle en el [historial de commits](https://github.com/Desarrollo-aplicaciones-moviles1/DS-Horas/commits/main) y en el [gráfico de contribuidores](https://github.com/Desarrollo-aplicaciones-moviles1/DS-Horas/graphs/contributors).
