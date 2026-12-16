@@ -33,6 +33,7 @@ import com.example.deepsourcehoras.R
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material.icons.Icons
@@ -51,6 +52,8 @@ import androidx.compose.foundation.verticalScroll
 @Composable
 fun LoginScreen(
     onLoginSuccess: () -> Unit,
+    onRecuperar: () -> Unit = {},
+    onCrearCuenta: () -> Unit = {},
     viewModel: LoginViewModel = viewModel(factory = Fabricas.login)
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -60,7 +63,9 @@ fun LoginScreen(
         onEmailChange = viewModel::onEmailChange,
         onPasswordChange = viewModel::onPasswordChange,
         onLoginClick = { viewModel.onLoginClick(onLoginSuccess) },
-        onGoogleClick = viewModel::onGoogleClick
+        onGoogleClick = viewModel::onGoogleClick,
+        onRecuperar = onRecuperar,
+        onCrearCuenta = onCrearCuenta
     )
 }
 
@@ -71,7 +76,9 @@ fun LoginScreen(
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onLoginClick: () -> Unit,
-    onGoogleClick: () -> Unit
+    onGoogleClick: () -> Unit,
+    onRecuperar: () -> Unit = {},
+    onCrearCuenta: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -129,6 +136,14 @@ fun LoginScreen(
                 texto = it,
                 modifier = Modifier.padding(top = 8.dp)
             )
+        }
+
+        TextButton(
+            onClick = onRecuperar,
+            enabled = !state.isLoading,
+            modifier = Modifier.align(Alignment.End)
+        ) {
+            Text("¿Olvidaste tu contraseña?")
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -191,6 +206,13 @@ fun LoginScreen(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 12.dp)
             )
+        }
+
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+            Text("¿No tienes cuenta?", style = MaterialTheme.typography.bodyMedium)
+            TextButton(onClick = onCrearCuenta, enabled = !state.isLoading) {
+                Text("Crear cuenta")
+            }
         }
     }
 }

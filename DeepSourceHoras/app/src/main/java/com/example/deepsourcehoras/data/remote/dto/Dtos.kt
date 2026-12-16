@@ -5,7 +5,24 @@ package com.example.deepsourcehoras.data.remote.dto
 // ---- ms-usuarios ----
 data class LoginRequestDto(val email: String, val password: String)
 
-data class LoginResponseDto(val token: String, val id: Long, val nombre: String, val email: String)
+data class LoginResponseDto(
+    val token: String,
+    val id: Long,
+    val nombre: String,
+    val email: String,
+    val rol: String? = null
+)
+
+data class RegistroUsuarioRequestDto(val nombre: String, val email: String, val password: String)
+
+data class RecuperarRequestDto(val email: String, val passwordNueva: String)
+
+// passwordNueva en null = no se cambia la contraseña
+data class PerfilRequestDto(val nombre: String, val email: String, val passwordNueva: String? = null)
+
+data class UsuarioDto(val id: Long, val nombre: String, val email: String, val rol: String? = null)
+
+data class MensajeDto(val mensaje: String?)
 
 // ---- ms-horas ----
 data class ProyectoDto(

@@ -5,6 +5,9 @@ import android.net.Uri
 object AppRoutes {
     const val SPLASH = "splash"
     const val LOGIN = "login"
+    const val CREAR_CUENTA = "crear_cuenta"
+    const val RECUPERAR = "recuperar"
+    const val PERFIL = "perfil"
     const val HOME = "home"
     const val REGISTRO = "registro?finalizar={finalizar}&id={id}"
     const val MIS_PROYECTOS = "mis_proyectos"

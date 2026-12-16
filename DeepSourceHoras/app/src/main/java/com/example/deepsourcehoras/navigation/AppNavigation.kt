@@ -24,6 +24,9 @@ import com.example.deepsourcehoras.ui.screen.HistorialScreen
 import com.example.deepsourcehoras.ui.screen.HomeScreen
 import com.example.deepsourcehoras.ui.screen.LoginScreen
 import com.example.deepsourcehoras.ui.screen.MisProyectosScreen
+import com.example.deepsourcehoras.ui.screen.PerfilScreen
+import com.example.deepsourcehoras.ui.screen.RecuperarScreen
+import com.example.deepsourcehoras.ui.screen.RegistroUsuarioScreen
 import com.example.deepsourcehoras.ui.screen.RegistroHorasScreen
 import com.example.deepsourcehoras.ui.screen.SplashScreen
 
@@ -63,6 +66,8 @@ fun AppNavigation(abrirRegistro: Boolean = false, finalizarCronometro: Boolean =
 
         composable(AppRoutes.LOGIN) {
             LoginScreen(
+                onRecuperar = { navController.navigate(AppRoutes.RECUPERAR) },
+                onCrearCuenta = { navController.navigate(AppRoutes.CREAR_CUENTA) },
                 onLoginSuccess = {
                     navController.navigate(AppRoutes.HOME) {
                         popUpTo(AppRoutes.LOGIN) { inclusive = true }
@@ -76,8 +81,21 @@ fun AppNavigation(abrirRegistro: Boolean = false, finalizarCronometro: Boolean =
             )
         }
 
+        composable(AppRoutes.CREAR_CUENTA) {
+            RegistroUsuarioScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable(AppRoutes.RECUPERAR) {
+            RecuperarScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable(AppRoutes.PERFIL) {
+            PerfilScreen(onBack = { navController.popBackStack() })
+        }
+
         composable(AppRoutes.HOME) {
             HomeScreen(
+                onPerfil = { navController.navigate(AppRoutes.PERFIL) },
                 onRegistrarHoras = { navController.navigate(AppRoutes.registro()) },
                 onVerProyectos = { navController.navigate(AppRoutes.MIS_PROYECTOS) },
                 onVerRegistros = { navController.navigate(AppRoutes.HISTORIAL) },

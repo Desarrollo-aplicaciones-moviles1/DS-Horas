@@ -8,6 +8,9 @@ import com.example.deepsourcehoras.ui.viewmodel.HistorialViewModel
 import com.example.deepsourcehoras.ui.viewmodel.HomeViewModel
 import com.example.deepsourcehoras.ui.viewmodel.LoginViewModel
 import com.example.deepsourcehoras.ui.viewmodel.MisProyectosViewModel
+import com.example.deepsourcehoras.ui.viewmodel.PerfilViewModel
+import com.example.deepsourcehoras.ui.viewmodel.RecuperarViewModel
+import com.example.deepsourcehoras.ui.viewmodel.RegistroUsuarioViewModel
 import com.example.deepsourcehoras.ui.viewmodel.RegistroHorasViewModel
 
 // Fábricas que crean cada ViewModel con sus dependencias reales
@@ -17,6 +20,27 @@ object Fabricas {
         initializer {
             val app = this[APPLICATION_KEY]!!
             LoginViewModel(Dependencias.authRepository, Dependencias.sesion(app), Dependencias.recursos(app))
+        }
+    }
+
+    val registroUsuario = viewModelFactory {
+        initializer {
+            val app = this[APPLICATION_KEY]!!
+            RegistroUsuarioViewModel(Dependencias.authRepository, Dependencias.recursos(app))
+        }
+    }
+
+    val recuperar = viewModelFactory {
+        initializer {
+            val app = this[APPLICATION_KEY]!!
+            RecuperarViewModel(Dependencias.authRepository, Dependencias.recursos(app))
+        }
+    }
+
+    val perfil = viewModelFactory {
+        initializer {
+            val app = this[APPLICATION_KEY]!!
+            PerfilViewModel(Dependencias.authRepository, Dependencias.sesion(app), Dependencias.recursos(app))
         }
     }
 
@@ -31,14 +55,20 @@ object Fabricas {
         initializer {
             val app = this[APPLICATION_KEY]!!
             val sesion = Dependencias.sesion(app)
-            MisProyectosViewModel(Dependencias.horasRepository(app), Dependencias.recursos(app)) { sesion.usuarioId() }
+            MisProyectosViewModel(
+                repositorio = Dependencias.horasRepository(app),
+                recursos = Dependencias.recursos(app),
+                rol = { sesion.rol() },
+                usuarioActual = { sesion.usuarioId() }
+            )
         }
     }
 
     val historial = viewModelFactory {
         initializer {
             val app = this[APPLICATION_KEY]!!
-            HistorialViewModel(Dependencias.horasRepository(app), Dependencias.recursos(app))
+            val sesion = Dependencias.sesion(app)
+            HistorialViewModel(Dependencias.horasRepository(app), Dependencias.recursos(app)) { sesion.rol() }
         }
     }
 

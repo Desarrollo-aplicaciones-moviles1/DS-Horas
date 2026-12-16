@@ -7,7 +7,7 @@ object LoginValidator {
 
     const val MIN_PASSWORD = 6
 
-    private val formatoCorreo = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
+    internal val formatoCorreo = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
 
     fun validar(email: String, password: String): LoginErrores {
         val correo = email.trim()
