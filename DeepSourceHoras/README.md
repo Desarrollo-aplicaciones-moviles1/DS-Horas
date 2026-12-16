@@ -179,6 +179,18 @@ Verificación de la firma (`apksigner verify --print-certs`):
 
 La llave es de prueba para la evaluación, por eso está en el repositorio. En un proyecto real no se sube.
 
+## 7. Trabajo colaborativo
+
+Cada integrante trabajó en su propia rama y los cambios entraron a `main` con Pull Request.
+
+| Integrante | Rama / PR | Aportes | Commits |
+|---|---|---|:-:|
+| Javier Vásquez | `main` y merge del PR #2 | Base del proyecto: API, microservicios, widgets y APK | 1 |
+| Carlos Salfate Olivares | `carlos/pantallas` (PR #1) y `main` | Tema, componentes, navegación y pantallas. Roles y permisos, crear cuenta, recuperar contraseña y perfil, sus pruebas y la generación del APK firmado | 15 |
+| Vicente Quilaleo | `vicente/login-y-pruebas` (PR #2) | Pantallas Splash y Login, validaciones de formularios, pruebas unitarias de la app y de los microservicios | 4 |
+
+Los commits se cuentan sin los merge. Detalle en el [historial de commits](https://github.com/Desarrollo-aplicaciones-moviles1/DS-Horas/commits/main) y en el [gráfico de contribuidores](https://github.com/Desarrollo-aplicaciones-moviles1/DS-Horas/graphs/contributors).
+
 ## Arquitectura
 
 La app usa MVVM con Jetpack Compose. Cada pantalla tiene un ViewModel con un `StateFlow` y la pantalla solo dibuja el estado. Las dependencias se pasan por constructor (`di/`), así los ViewModel se prueban con simulados.
