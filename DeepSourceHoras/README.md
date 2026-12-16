@@ -206,8 +206,6 @@ com.example.deepsourcehoras/
 
 Los microservicios siguen las capas `controller → service → repository (JPA) → model`, con DTO, validación `@Valid` y un `@RestControllerAdvice` para los errores.
 
-## Planificación
+## Repositorio
 
-Tablero de Trello: (pegar link)
-
-Repositorio: https://github.com/Desarrollo-aplicaciones-moviles1/DS-Horas
+https://github.com/Desarrollo-aplicaciones-moviles1/DS-Horas
